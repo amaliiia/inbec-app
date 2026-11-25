@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  /* Identidade INBEC */
+  --color-navy: #0B1F3A;
+  --color-navy-light: #16325C;
+  --color-wine: #8C1C2E;
+  --color-wine-light: #B3283D;
+
+  /* Neutros */
+  --color-surface: #F2F4F8;
+  --color-ink: #0F1B2D;
+  --color-muted: #65738A;
+  --color-line: #E1E6EE;
+
+  /* Tipografia */
+  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+
+  /* Aprovado e Reprovado */
+  --color-ok: #1E7A53;
+  --color-warn: #B7791F;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
