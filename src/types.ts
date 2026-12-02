@@ -20,24 +20,6 @@ export interface Subject {
 
 export type Weekday = 'Seg' | 'Ter' | 'Qua' | 'Qui' | 'Sex'
 
-export interface ClassSlot {
-    start: string
-    end: string
-    subject: string
-    teacher: string
-}
-
-export type EventKind = 'prazo' | 'avaliacao' | 'evento'
-
-export interface AgendaEvent {
-    id: number
-    day: string
-    month: string
-    kind: EventKind
-    title: string
-    detail: string
-}
-
 export interface Material {
     id: number
     title: string
@@ -51,4 +33,14 @@ export interface Assignment {
     due: string
     file: string       // enunciado do professor
     submitted?: string // nome do arquivo que o aluno enviou
+}
+
+export interface Student {
+    id: number
+    name: string
+    enrollment: string
+    course: string
+    coursePeriod: number
+    shift: string
+    email: string
 }

@@ -1,27 +1,56 @@
 import { useState } from 'react'
 import { Card, Chips, PageTitle, Pill, Segmented } from '../components/ui'
+import { useSubjects, useTerms } from '../db/queries'
 import { absenceLimit, average, gradeStatus } from '../lib/academic'
-import { currentSemester, semesters } from '../data/mock'
 
-const semesterList = Object.keys(semesters)
 const views = ['Notas', 'Faltas'] as const
 
 export default function Desempenho() {
-    const [semester, setSemester] = useState(currentSemester)
+    const terms = useTerms()
+    const [picked, setPicked] = useState<string | null>(null)
     const [view, setView] = useState<(typeof views)[number]>('Notas')
-    const subjects = semesters[semester]
 
-    const overall = subjects.reduce((sum, s) => sum + average(s.grades), 0) / subjects.length
+    // Enquanto o aluno não escolhe, vale o semestre atual
+    const semester = picked ?? terms?.current ?? ''
+    const subjects = useSubjects(semester)
+
+    if (!terms || !subjects) return <PageTitle>Desempenho</PageTitle>
+
+    if (terms.codes.length === 0) {
+        return (
+            <>
+                <PageTitle>Desempenho</PageTitle>
+                <Card>
+                    <p className="text-sm text-muted">
+                        Ainda não há dados no aparelho. Conecte-se à internet para carregar suas notas e faltas.
+                    </p>
+                </Card>
+            </>
+        )
+    }
+
+    const overall = subjects.length
+        ? subjects.reduce((sum, s) => sum + average(s.grades), 0) / subjects.length
+        : 0
     const totalAbsences = subjects.reduce((sum, s) => sum + s.absences, 0)
 
     return (
         <>
             <PageTitle>Desempenho</PageTitle>
-            <Chips label="Semestre" options={semesterList} value={semester} onChange={setSemester}
-                format={(s) => (s === currentSemester ? `${s} (atual)` : s)} />
+            <Chips
+                label="Semestre"
+                options={terms.codes}
+                value={semester}
+                onChange={setPicked}
+                format={(s) => (s === terms.current ? `${s} (atual)` : s)}
+            />
             <Segmented label="Exibir" options={views} value={view} onChange={setView} />
 
-            {view === 'Notas' ? (
+            {subjects.length === 0 && (
+                <p className="text-sm text-muted">Nenhuma disciplina neste semestre.</p>
+            )}
+
+            {subjects.length > 0 && view === 'Notas' && (
                 <>
                     <p className="mb-2.5 px-0.5 text-[13px] text-muted">
                         Média geral do semestre: <b className="text-ink">{overall.toFixed(1)}</b>
@@ -53,7 +82,9 @@ export default function Desempenho() {
                         })}
                     </div>
                 </>
-            ) : (
+            )}
+
+            {subjects.length > 0 && view === 'Faltas' && (
                 <>
                     <p className="mb-2.5 px-0.5 text-[13px] text-muted">
                         Total de faltas no semestre: <b className="text-ink">{totalAbsences}</b>

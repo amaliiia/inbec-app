@@ -1,37 +1,60 @@
 import { Card, PageTitle } from '../components/ui'
-import { agenda } from '../data/mock'
-import type { EventKind } from '../types'
+import { useDiary, type DiaryItem } from '../db/queries'
 
-const kinds: Record<EventKind, { label: string; color: string }> = {
-    prazo: { label: 'Prazos', color: 'bg-wine' },
-    avaliacao: { label: 'Avaliações', color: 'bg-navy-light' },
-    evento: { label: 'Eventos', color: 'bg-warn' },
+// '2026-11-25' -> 'Quarta-feira, 25 de novembro'
+function formatDay(iso: string) {
+    const [y, m, d] = iso.split('-').map(Number)
+    const text = new Date(y, m - 1, d).toLocaleDateString('pt-BR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+    })
+    return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 export default function Agenda() {
+    const entries = useDiary()
+
+    if (!entries) return <PageTitle>Agenda</PageTitle>
+
+    if (entries.length === 0) {
+        return (
+            <>
+                <PageTitle>Agenda</PageTitle>
+                <Card>
+                    <p className="text-sm text-muted">
+                        Nenhum registro ainda. Seus professores publicam aqui o que foi visto em cada aula.
+                    </p>
+                </Card>
+            </>
+        )
+    }
+
+    // Agrupa por dia (a lista já vem ordenada, do mais recente para o mais antigo)
+    const days: [string, DiaryItem[]][] = []
+    for (const entry of entries) {
+        const last = days[days.length - 1]
+        if (last && last[0] === entry.date) last[1].push(entry)
+        else days.push([entry.date, [entry]])
+    }
+
     return (
         <>
             <PageTitle>Agenda</PageTitle>
-            <div className="mb-3 flex gap-2">
-                {Object.values(kinds).map((k) => (
-                    <span key={k.label} className={`rounded-full px-3.5 py-[7px] text-[13px] font-medium text-white ${k.color}`}>{k.label}</span>
-                ))}
-            </div>
-            <div className="space-y-3">
-                {agenda.map((e) => (
-                    <Card key={e.id} className="flex items-start gap-3">
-                        <div className="w-12 flex-none rounded-xl bg-surface py-1.5 text-center text-[11px] text-muted">
-                            {e.month}
-                            <b className="block text-xl leading-tight text-ink">{e.day}</b>
-                        </div>
-                        <div className="flex-1">
-                            <b className="text-[15px]">{e.title}</b>
-                            <p className="mt-0.5 text-[13px] text-muted">{e.detail}</p>
-                        </div>
-                        <span className={`w-1 self-stretch rounded-sm ${kinds[e.kind].color}`} />
-                    </Card>
-                ))}
-            </div>
+            {days.map(([date, items]) => (
+                <section key={date} className="mb-5">
+                    <h3 className="mb-2 border-l-4 border-wine pl-2 text-sm font-extrabold">{formatDay(date)}</h3>
+                    <div className="space-y-2.5">
+                        {items.map((entry) => (
+                            <Card key={entry.id}>
+                                <b className="text-[15px]">{entry.subject}</b>
+                                <p className="text-[13px] text-muted">{entry.teacher}</p>
+                                <p className="mt-2 whitespace-pre-line text-sm leading-snug">{entry.content}</p>
+                            </Card>
+                        ))}
+                    </div>
+                </section>
+            ))}
         </>
     )
 }
