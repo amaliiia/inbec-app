@@ -44,3 +44,20 @@ export interface Student {
     shift: string
     email: string
 }
+
+export interface Material {
+    id: number
+    title: string
+    subtitle: string
+    ext: string
+    filePath: string | null
+}
+
+export interface Assignment {
+    id: number
+    title: string
+    due: string
+    file: string
+    filePath: string | null
+    submitted?: string
+}

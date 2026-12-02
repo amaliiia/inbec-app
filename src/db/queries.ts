@@ -136,7 +136,7 @@ export function usePlans(term: string): Material[] | undefined {
         const byId = new Map(classes.map((c) => [c.id, c]))
         return plans.flatMap((p) => {
             const c = byId.get(p.class_id)
-            return c ? [{ id: p.id, title: c.name, subtitle: `${p.title} · ${c.teacher}`, ext: p.ext }] : []
+            return c ? [{ id: p.id, title: c.name, subtitle: `${p.title} · ${c.teacher}`, ext: p.ext, filePath: p.file_path }] : []
         })
     }, [term])
 }
@@ -147,7 +147,7 @@ export function useLessons(classId: number | undefined): Material[] | undefined 
         const rows = await db.materials.where('class_id').equals(classId).toArray()
         return rows
             .filter((m) => m.kind === 'aula')
-            .map((m) => ({ id: m.id, title: m.title, subtitle: m.subtitle, ext: m.ext }))
+            .map((m) => ({ id: m.id, title: m.title, subtitle: m.subtitle, ext: m.ext, filePath: m.file_path }))
     }, [classId])
 }
 
@@ -169,6 +169,7 @@ export function useAssignments(classId: number | undefined): Assignment[] | unde
                     ? `Entregue em ${shortDate(new Date(s.submitted_at))}`
                     : `Prazo: ${shortDate(due)}, ${hhmm(due)}`,
                 file: a.file_name ?? '',
+                filePath: a.file_path,
                 submitted: s?.file_name,
             }
         })
